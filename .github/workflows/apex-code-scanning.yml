@@ -32,11 +32,7 @@ jobs:
             --format text \
             --report-file pmd-results.txt \
             --cache .pmd-cache
-      
-      # Step 5: Install Salesforce Code Analyzer v5
-      - name: Install Code Analyzer
-        run: sf plugins install code-analyzer@latest
-
+            
       # Step 6: Run Salesforce Code Analyzer
       - name: Scan Salesforce Code
         id: code-scan
