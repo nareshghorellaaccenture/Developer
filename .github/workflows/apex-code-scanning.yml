@@ -33,18 +33,27 @@ jobs:
             --report-file pmd-results.txt \
             --cache .pmd-cache
       
-      # Running code scanning through salesforce code analyzer
-      - name: Run Salesforce Code Analyzer
-        uses: forcedotcom/run-code-analyzer@v1.0.0
-        with:
-          run-command: run
-          run-arguments: --normalize-severity
-          results-artifact-name: code-analyzer-results
+      # Step 5: Install Salesforce Code Analyzer v5
+      - name: Install Code Analyzer
+        run: sf plugins install code-analyzer@latest
 
-      # Running code scanning through sonar qube
-      - name: SonarQube Analysis
-        uses: mammothb/sonarqube-ce@v1
+      # Step 6: Run Salesforce Code Analyzer
+      - name: Scan Salesforce Code
+        id: code-scan
+        uses: forcedotcom/run-code-analyzer@v2
         with:
-          reports-scopes: '["overall","new"]'
-          generate-pr-comment: 'true'
-          github-token: ${{ secrets.TestTokenGit }}
+          run-arguments: >-
+            --workspace .
+            --rule-selector Recommended
+            --output-file results.html
+            --output-file results.json
+            --severity-threshold 2
+
+      # Step 7: Fail Pipeline for Critical/High Violations
+      - name: Enforce Code Quality Gate
+        if: steps.code-scan.outputs.exit-code != '0'
+        run: |
+          echo "Salesforce code analysis failed."
+          exit 1
+
+      
