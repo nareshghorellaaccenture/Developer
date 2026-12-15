@@ -1,10 +1,6 @@
 name: Salesforce Complete Code Scan
 
-on:
-  push:
-    branches:     
-      - feature1
- 
+
   workflow_dispatch:
 
 jobs:

@@ -23,26 +23,33 @@ jobs:
       - name: Check PMD Version
         run: pmd --version
 
-      # Step 5: Scan Salesforce Apex Classes
-      - name: PMD Scan - Apex Classes
+      # Step 5: Scan Salesforce Source Code
+      - name: PMD Scan - Salesforce Project
         run: |
           pmd check \
-            --dir ./force-app/main/default/classes \
+            --dir ./force-app \
             --rulesets category/apex/bestpractices.xml,category/apex/design.xml,category/apex/errorprone.xml,category/apex/performance.xml,category/apex/security.xml \
-            --format text
-      
-      # Running code scanning through salesforce code analyzer
-      - name: Run Salesforce Code Analyzer
-        uses: forcedotcom/run-code-analyzer@v1.0.0
+            --format text \
+            --report-file pmd-results.txt \
+            --cache .pmd-cache
+            
+      # Step 6: Run Salesforce Code Analyzer
+      - name: Scan Salesforce Code
+        id: code-scan
+        uses: forcedotcom/run-code-analyzer@v2
         with:
-          run-command: run
-          run-arguments: --normalize-severity
-          results-artifact-name: code-analyzer-results
+          run-arguments: >-
+            --workspace .
+            --rule-selector Recommended
+            --output-file results.html
+            --output-file results.json
+            --severity-threshold 2
 
-      # Running code scanning through sonar qube
-      - name: SonarQube Analysis
-        uses: mammothb/sonarqube-ce@v1
-        with:
-          reports-scopes: '["overall","new"]'
-          generate-pr-comment: 'true'
-          github-token: ${{ secrets.TestTokenGit }}
+      # Step 7: Fail Pipeline for Critical/High Violations
+      - name: Enforce Code Quality Gate
+        if: steps.code-scan.outputs.exit-code != '0'
+        run: |
+          echo "Salesforce code analysis failed."
+          exit 1
+
+      

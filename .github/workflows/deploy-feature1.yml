@@ -1,8 +1,4 @@
 
-on:
- push:
-    branches:
-      - feature1  
 jobs:
   deploy-to-salesforce:
     runs-on: ubuntu-24.04
