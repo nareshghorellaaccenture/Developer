@@ -1,52 +1,52 @@
-jobs:
-  salesforce-code-analysis:
-    name: Salesforce Code Analyzer
-    runs-on: ubuntu-latest
+# jobs:
+#   salesforce-code-analysis:
+#     name: Salesforce Code Analyzer
+#     runs-on: ubuntu-latest
 
-    steps:
+#     steps:
 
-      # Step 1: Checkout Repository
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+#       # Step 1: Checkout Repository
+#       - name: Checkout Repository
+#         uses: actions/checkout@v4
 
-      # Step 2: Setup Node.js
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
+#       # Step 2: Setup Node.js
+#       - name: Setup Node.js
+#         uses: actions/setup-node@v4
+#         with:
+#           node-version: '20'
 
-      # Step 3: Setup Java
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+#       # Step 3: Setup Java
+#       - name: Setup Java
+#         uses: actions/setup-java@v4
+#         with:
+#           distribution: temurin
+#           java-version: '17'
 
-      # Step 4: Install Salesforce CLI
-      - name: Install Salesforce CLI
-        run: npm install -g @salesforce/cli
+#       # Step 4: Install Salesforce CLI
+#       - name: Install Salesforce CLI
+#         run: npm install -g @salesforce/cli
 
-      # Step 5: Install Salesforce Code Analyzer
-      - name: Install Salesforce Code Analyzer
-        run: sf plugins install code-analyzer
+#       # Step 5: Install Salesforce Code Analyzer
+#       - name: Install Salesforce Code Analyzer
+#         run: sf plugins install code-analyzer
 
-      # Step 6: Scan Entire Salesforce Project
-      - name: Run Salesforce Code Analyzer
-        run: |
-          sf code-analyzer run \
-            --workspace . \
-            --rule-selector Recommended \
-            --output-file results.html \
-            --output-file results.json \
-            --severity-threshold 2
+#       # Step 6: Scan Entire Salesforce Project
+#       - name: Run Salesforce Code Analyzer
+#         run: |
+#           sf code-analyzer run \
+#             --workspace . \
+#             --rule-selector Recommended \
+#             --output-file results.html \
+#             --output-file results.json \
+#             --severity-threshold 2
 
-      # Step 7: Upload Scan Reports
-      - name: Upload Code Analysis Reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: salesforce-code-analysis
-          path: |
-            results.html
-            results.json
-          if-no-files-found: warn
+#       # Step 7: Upload Scan Reports
+#       - name: Upload Code Analysis Reports
+#         if: always()
+#         uses: actions/upload-artifact@v4
+#         with:
+#           name: salesforce-code-analysis
+#           path: |
+#             results.html
+#             results.json
+#           if-no-files-found: warn

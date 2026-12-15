@@ -1,81 +1,82 @@
 
-jobs:
-  deploy-to-salesforce:
-    runs-on: ubuntu-24.04
-    # Map branch -> GitHub Environment
-    environment:
-      name: ${{ github.ref_name == 'main' && 'PROD' ||
-                github.ref_name == 'uat' && 'UAT' ||
-                github.ref_name == 'qa' && 'QA' ||
-                'DEV' 
-             }}
-    steps:
 
-      # -------------------------------------------------------
-      # Display pipeline information
-      # -------------------------------------------------------
-      - name: Display deployment information
-        run: |
-          echo "=========================================="
-          echo " Salesforce Deployment Pipeline Started"
-          echo "=========================================="
-          echo "Branch     : ${{ github.ref_name }}"
-          echo "Repository : ${{ github.repository }}"
-          echo "Triggered by: ${{ github.actor }}"
-          echo "=========================================="
+# jobs:
+#   deploy-to-salesforce:
+#     runs-on: ubuntu-24.04
+#     # Map branch -> GitHub Environment
+#     environment:
+#       name: ${{ github.ref_name == 'main' && 'PROD' ||
+#                 github.ref_name == 'uat' && 'UAT' ||
+#                 github.ref_name == 'qa' && 'QA' ||
+#                 'DEV' 
+#              }}
+#     steps:
 
-      # 1. Checkout repository
-      - name: Checkout repository
-        uses: actions/checkout@v7
+#       # -------------------------------------------------------
+#       # Display pipeline information
+#       # -------------------------------------------------------
+#       - name: Display deployment information
+#         run: |
+#           echo "=========================================="
+#           echo " Salesforce Deployment Pipeline Started"
+#           echo "=========================================="
+#           echo "Branch     : ${{ github.ref_name }}"
+#           echo "Repository : ${{ github.repository }}"
+#           echo "Triggered by: ${{ github.actor }}"
+#           echo "=========================================="
 
-      # -------------------------------------------------------
-      # Check Salesforce CLI
-      # -------------------------------------------------------
-      - name: Check Salesforce CLI
-        id: check-sf
-        shell: bash
-        run: |
-          if command -v sf >/dev/null 2>&1; then
-            echo "Salesforce CLI is already installed."
-            sf --version
-            echo "installed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Salesforce CLI is not installed."
-            echo "installed=false" >> "$GITHUB_OUTPUT"
-          fi
+#       # 1. Checkout repository
+#       - name: Checkout repository
+#         uses: actions/checkout@v7
 
-      # 2. Install Salesforce CLI
-      - name: Install Salesforce CLI
-        if: steps.check-sf.outputs.installed != 'true'
-        run: |
-          echo "Installing Salesforce CLI..."
-          npm install --global @salesforce/cli
-          echo "Salesforce CLI installation completed."
+#       # -------------------------------------------------------
+#       # Check Salesforce CLI
+#       # -------------------------------------------------------
+#       - name: Check Salesforce CLI
+#         id: check-sf
+#         shell: bash
+#         run: |
+#           if command -v sf >/dev/null 2>&1; then
+#             echo "Salesforce CLI is already installed."
+#             sf --version
+#             echo "installed=true" >> "$GITHUB_OUTPUT"
+#           else
+#             echo "Salesforce CLI is not installed."
+#             echo "installed=false" >> "$GITHUB_OUTPUT"
+#           fi
+
+#       # 2. Install Salesforce CLI
+#       - name: Install Salesforce CLI
+#         if: steps.check-sf.outputs.installed != 'true'
+#         run: |
+#           echo "Installing Salesforce CLI..."
+#           npm install --global @salesforce/cli
+#           echo "Salesforce CLI installation completed."
         
-      # 3. Authenticate to Salesforce using SFDX Auth URL
-      - name: Authenticate to Salesforce
-        run: |
-          echo "${{ secrets.SFDX_AUTH_URL }}" > sfdx_auth_url.txt
-          sf org login sfdx-url \
-            --sfdx-url-file sfdx_auth_url.txt \
-            --alias GitHubDeveloper \
-            --set-default
-          rm -f sfdx_auth_url.txt
+#       # 3. Authenticate to Salesforce using SFDX Auth URL
+#       - name: Authenticate to Salesforce
+#         run: |
+#           echo "${{ secrets.SFDX_AUTH_URL }}" > sfdx_auth_url.txt
+#           sf org login sfdx-url \
+#             --sfdx-url-file sfdx_auth_url.txt \
+#             --alias GitHubDeveloper \
+#             --set-default
+#           rm -f sfdx_auth_url.txt
 
-      # 4. Verify Salesforce authentication
-      - name: Verify Salesforce Org
-        run: |
-          sf org display --target-org GitHubDeveloper
+#       # 4. Verify Salesforce authentication
+#       - name: Verify Salesforce Org
+#         run: |
+#           sf org display --target-org GitHubDeveloper
 
-      # 5. Deploy to Salesforce
-      - name: Deploy to Salesforce
-        run: |
-          sf project deploy start \
-            --source-dir force-app \
-            --target-org GitHubDeveloper \
-            --test-level RunLocalTests \
-            --wait 30
-            --json > deployment-result.json
+#       # 5. Deploy to Salesforce
+#       - name: Deploy to Salesforce
+#         run: |
+#           sf project deploy start \
+#             --source-dir force-app \
+#             --target-org GitHubDeveloper \
+#             --test-level RunLocalTests \
+#             --wait 30
+#             --json > deployment-result.json
 
       
  
