@@ -33,7 +33,7 @@ jobs:
       
       # Running code scanning through salesforce code analyzer
       - name: Run Salesforce Code Analyzer
-        uses: forcedotcom/run-code-analyzer@v2
+        uses: forcedotcom/run-code-analyzer@v1.0.0
         with:
           run-command: run
           run-arguments: --normalize-severity
