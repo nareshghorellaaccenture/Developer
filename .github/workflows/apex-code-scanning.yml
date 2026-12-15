@@ -27,13 +27,13 @@ jobs:
       - name: PMD Scan - Apex Classes
         run: |
           pmd check \
-            --dir ./force-app/main/default/classes \
+            --dir ./force-app \
             --rulesets category/apex/bestpractices.xml,category/apex/design.xml,category/apex/errorprone.xml,category/apex/performance.xml,category/apex/security.xml \
             --format text
       
       # Running code scanning through salesforce code analyzer
       - name: Run Salesforce Code Analyzer
-        uses: forcedotcom/run-code-analyzer@v1.0.0
+        uses: forcedotcom/run-code-analyzer@v2
         with:
           run-command: run
           run-arguments: --normalize-severity
