@@ -52,4 +52,8 @@ jobs:
           echo "Salesforce code analysis failed."
           exit 1
 
+<<<<<<< HEAD
       
+=======
+      
+>>>>>>> a813874385edce9a12b32aaeda3f60a6d2848f3c
