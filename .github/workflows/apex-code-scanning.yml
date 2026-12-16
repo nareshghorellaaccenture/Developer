@@ -16,48 +16,66 @@ jobs:
       uses: actions/checkout@v4
 
     - name: Static Code Analyzer
-      id: sca
-      shell: powershell
-      run: |
-        Write-Host "Running Static Code Analysis..."
-
-        $dateStamp = Get-Date -Format "ddMMyy"
-        $buildNumber = $env:GITHUB_RUN_NUMBER
-        $htmlDir = "html-report"
-        $htmlReport = "CodeAnalyzerReport_${dateStamp}_${buildNumber}.html"
-
-        if (Test-Path $htmlDir) { Remove-Item -Recurse -Force $htmlDir }
-        New-Item -ItemType Directory -Path $htmlDir | Out-Null
-
-        # Force uninstall any existing analyzer version
-        Write-Host "Removing any existing Salesforce Code Analyzer plugin..."
-        sf plugins uninstall @salesforce/plugin-code-analyzer --force | Out-Null
-
-        # Install a stable, compatible version explicitly
-        Write-Host "Installing Salesforce Code Analyzer plugin (v5.4.0 stable)..."
-        sf plugins install @salesforce/plugin-code-analyzer@5.4.0
-
-        # Use absolute workspace path
-        $workspacePath = Join-Path $PWD "force-app"
-        if (-not (Test-Path $workspacePath)) {
-            Write-Host "Workspace folder not found: $workspacePath"
-            exit 1
-        }
-
-        # Run analyzer with supported arguments only
-        Write-Host "Running analyzer..."
-        sf code-analyzer run `
-          --workspace "$workspacePath" `
-          --rule-selector Recommended `
-          --output-file "$htmlDir\$htmlReport"
-
-        # Verify report creation
-        if (Test-Path "$htmlDir\$htmlReport") {
-            Write-Host "Static Code Analysis report generated: $htmlDir\$htmlReport"
-            echo "report=$htmlReport" >> $env:GITHUB_OUTPUT
-        } else {
-            Write-Host "Code Analyzer did not produce a report. Check logs above."
-            exit 1
-        }
+     id: sca
+     shell: pwsh
+     run: |
+       Write-Host "Running Static Code Analysis..."
+   
+       $dateStamp = Get-Date -Format "ddMMyy"
+       $buildNumber = $env:GITHUB_RUN_NUMBER
+   
+       $htmlDir = "html-report"
+       $htmlReport = "CodeAnalyzerReport_${dateStamp}_${buildNumber}.html"
+   
+       # Create report directory
+       if (Test-Path $htmlDir) {
+           Remove-Item -Recurse -Force $htmlDir
+       }
+   
+       New-Item -ItemType Directory -Path $htmlDir | Out-Null
+   
+       # Install Salesforce Code Analyzer
+       Write-Host "Installing Salesforce Code Analyzer..."
+   
+       sf plugins install @salesforce/plugin-code-analyzer@5.4.0
+   
+       if ($LASTEXITCODE -ne 0) {
+           Write-Error "Salesforce Code Analyzer installation failed."
+           exit 1
+       }
+   
+       # Workspace path
+       $workspacePath = Join-Path $PWD "force-app"
+   
+       if (-not (Test-Path $workspacePath)) {
+           Write-Error "Workspace folder not found: $workspacePath"
+           exit 1
+       }
+   
+       # Run Salesforce Code Analyzer
+       Write-Host "Running Salesforce Code Analyzer..."
+   
+       sf code-analyzer run `
+         --workspace "$workspacePath" `
+         --rule-selector Recommended `
+         --output-file "$htmlDir/$htmlReport"
+   
+       if ($LASTEXITCODE -ne 0) {
+           Write-Error "Salesforce Code Analyzer execution failed."
+           exit 1
+       }
+   
+       # Verify report
+       if (Test-Path "$htmlDir/$htmlReport") {
+   
+           Write-Host "Static Code Analysis report generated successfully."
+   
+           "report=$htmlReport" >> $env:GITHUB_OUTPUT
+   
+       } else {
+   
+           Write-Error "Code Analyzer did not generate the HTML report."
+           exit 1
+       }
 
       
