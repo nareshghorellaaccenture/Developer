@@ -33,23 +33,64 @@ jobs:
       #       --report-file pmd-results.txt \
       #       --cache .pmd-cache
             
-      # Step 6: Run Salesforce Code Analyzer
+      # 6. Verify trigger files
+      - name: List Salesforce Trigger Files
+        run: |
+          echo "Checking trigger files..."
+
+          find force-app \
+            -type f \
+            \( -name "*.trigger" -o -name "*.cls" \)
+
+      # 7. Run Salesforce Code Analyzer
       - name: Scan Salesforce Code
         id: code-scan
         uses: forcedotcom/run-code-analyzer@v2
         with:
-          run-arguments:
+          run-arguments: >-
             --workspace .
-            --rule-selector Recommended
+            --target force-app
+            --rule-selector pmd
             --output-file results.html
             --output-file results.json
             --severity-threshold 2
 
-      # Step 7: Fail Pipeline for Critical/High Violations
-      - name: Enforce Code Quality Gate
-        if: steps.code-scan.outputs.exit-code != '0'
+      # 8. Display results
+      - name: Display Scan Results
+        if: always()
         run: |
-          echo "Salesforce code analysis failed."
-          exit 1
+          echo "Salesforce Code Analyzer results"
+
+          if [ -f results.json ]; then
+            cat results.json
+          else
+            echo "No JSON report found."
+          fi
+
+      # 9. Enforce quality gate
+      - name: Enforce Code Quality Gate
+        if: always()
+        env:
+          SCAN_EXIT: ${{ steps.code-scan.outputs.exit-code }}
+        run: |
+          echo "Analyzer exit code: $SCAN_EXIT"
+
+          if [ "$SCAN_EXIT" != "0" ]; then
+            echo "Code scanning failed."
+            exit 1
+          fi
+
+          echo "Code scanning passed."
+
+      # 10. Upload scan reports
+      - name: Upload Scan Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: salesforce-code-analysis
+          path: |
+            results.html
+            results.json
+          if-no-files-found: warn
 
       
