@@ -23,15 +23,15 @@ jobs:
       # - name: Check PMD Version
       #   run: pmd --version
 
-      # # Step 5: Scan Salesforce Source Code
-      # - name: PMD Scan - Salesforce Project
-      #   run: |
-      #     pmd check \
-      #       --dir ./force-app \
-      #       --rulesets category/apex/bestpractices.xml,category/apex/design.xml,category/apex/errorprone.xml,category/apex/performance.xml,category/apex/security.xml \
-      #       --format text \
-      #       --report-file pmd-results.txt \
-      #       --cache .pmd-cache
+       # Step 5: Scan Salesforce Source Code
+       - name: PMD Scan - Salesforce Project
+         run: |
+           pmd check \
+            --dir ./force-app \
+             --rulesets category/apex/bestpractices.xml,category/apex/design.xml,category/apex/errorprone.xml,category/apex/performance.xml,category/apex/security.xml \
+             --format text \
+             --report-file pmd-results.txt \
+             --cache .pmd-cache
             
       # 6. Verify trigger files
       - name: List Salesforce Trigger Files
