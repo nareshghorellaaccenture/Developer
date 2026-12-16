@@ -4,7 +4,7 @@
  */
 trigger accountTrigger on Account (before insert) {
 
-    for (Account acc1 : Trigger.new) {
+    for (Account acc2 : Trigger.new) {
 
         if (String.isBlank(acc.Description)) {
             acc.Description = 'New account';
