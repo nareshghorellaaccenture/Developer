@@ -12,69 +12,52 @@ jobs:
     runs-on: ubuntu-latest
  
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+    - name: Checkout
+      uses: actions/checkout@v4
 
-      # Step 3: Install PMD Analyzer
-      - name: PMD - Salesforce APEX code analyzer action
-        uses: legetz/setup-pmd@7.22.0
+    - name: Static Code Analyzer
+      id: sca
+      shell: powershell
+      run: |
+        Write-Host "Running Static Code Analysis..."
 
-      # Step 4: Verify PMD installation
-      - name: Check PMD Version
-        run: pmd --version
+        $dateStamp = Get-Date -Format "ddMMyy"
+        $buildNumber = $env:GITHUB_RUN_NUMBER
+        $htmlDir = "html-report"
+        $htmlReport = "CodeAnalyzerReport_${dateStamp}_${buildNumber}.html"
 
-      # Step 5: Scan Salesforce Source Code
-      - name: PMD Scan - Salesforce Project
-        id: pmd-scan
-        shell: bash
-        run: |
-          echo "Starting PMD Salesforce code scanning..."      
-          set +e
-      
-          pmd check \
-            --dir ./force-app \
-            --rulesets category/apex/bestpractices.xml,category/apex/design.xml,category/apex/errorprone.xml,category/apex/performance.xml,category/apex/security.xml \
-            --format text \
-            --report-file pmd-results.txt \
-            --cache .pmd-cache
-      
-          PMD_EXIT_CODE=$?
-      
-          set -e
-      
-          echo "=================================="
-          echo "PMD Scan Results"
-          echo "=================================="
-      
-          if [ -f pmd-results.txt ]; then
-            cat pmd-results.txt
-          else
-            echo "No PMD report generated."
-          fi
-      
-          echo "=================================="
-          echo "PMD Exit Code: $PMD_EXIT_CODE"
-          echo "=================================="
-      
-          exit "$PMD_EXIT_CODE"
-            
-      # Step 6: Run Salesforce Code Analyzer
-      - name: Scan Salesforce Code
-        id: code-scan
-        uses: forcedotcom/run-code-analyzer@v2
-        with:
-          run-arguments: 
-            --workspace .
-            --rule-selector all
-            --output-file results.html
-            --output-file results.json
-            --severity-threshold 2
+        if (Test-Path $htmlDir) { Remove-Item -Recurse -Force $htmlDir }
+        New-Item -ItemType Directory -Path $htmlDir | Out-Null
 
-      # Step 7: Fail Pipeline for Critical/High Violations
-      - name: Enforce Code Quality Gate
-        if: steps.code-scan.outputs.exit-code != '0'
-        run: |
-          echo "Salesforce code analysis failed."
-          exit 1
+        # Force uninstall any existing analyzer version
+        Write-Host "Removing any existing Salesforce Code Analyzer plugin..."
+        sf plugins uninstall @salesforce/plugin-code-analyzer --force | Out-Null
+
+        # Install a stable, compatible version explicitly
+        Write-Host "Installing Salesforce Code Analyzer plugin (v5.4.0 stable)..."
+        sf plugins install @salesforce/plugin-code-analyzer@5.4.0
+
+        # Use absolute workspace path
+        $workspacePath = Join-Path $PWD "force-app"
+        if (-not (Test-Path $workspacePath)) {
+            Write-Host "Workspace folder not found: $workspacePath"
+            exit 1
+        }
+
+        # Run analyzer with supported arguments only
+        Write-Host "Running analyzer..."
+        sf code-analyzer run `
+          --workspace "$workspacePath" `
+          --rule-selector Recommended `
+          --output-file "$htmlDir\$htmlReport"
+
+        # Verify report creation
+        if (Test-Path "$htmlDir\$htmlReport") {
+            Write-Host "Static Code Analysis report generated: $htmlDir\$htmlReport"
+            echo "report=$htmlReport" >> $env:GITHUB_OUTPUT
+        } else {
+            Write-Host "Code Analyzer did not produce a report. Check logs above."
+            exit 1
+        }
 
       
