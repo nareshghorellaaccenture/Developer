@@ -19,19 +19,44 @@ jobs:
       - name: PMD - Salesforce APEX code analyzer action
         uses: legetz/setup-pmd@7.22.0
 
-      # # Step 4: Verify PMD installation
-      # - name: Check PMD Version
-      #   run: pmd --version
+      # Step 4: Verify PMD installation
+      - name: Check PMD Version
+        run: pmd --version
 
-      # # Step 5: Scan Salesforce Source Code
-      # - name: PMD Scan - Salesforce Project
-      #   run: |
-      #     pmd check \
-      #       --dir ./force-app \
-      #       --rulesets category/apex/bestpractices.xml,category/apex/design.xml,category/apex/errorprone.xml,category/apex/performance.xml,category/apex/security.xml \
-      #       --format text \
-      #       --report-file pmd-results.txt \
-      #       --cache .pmd-cache
+      # Step 5: Scan Salesforce Source Code
+      - name: PMD Scan - Salesforce Project
+        id: pmd-scan
+        shell: bash
+        run: |
+          echo "Starting PMD Salesforce code scanning..."      
+          set +e
+      
+          pmd check \
+            --dir ./force-app \
+            --rulesets category/apex/bestpractices.xml,category/apex/design.xml,category/apex/errorprone.xml,category/apex/performance.xml,category/apex/security.xml \
+            --format text \
+            --report-file pmd-results.txt \
+            --cache .pmd-cache
+      
+          PMD_EXIT_CODE=$?
+      
+          set -e
+      
+          echo "=================================="
+          echo "PMD Scan Results"
+          echo "=================================="
+      
+          if [ -f pmd-results.txt ]; then
+            cat pmd-results.txt
+          else
+            echo "No PMD report generated."
+          fi
+      
+          echo "=================================="
+          echo "PMD Exit Code: $PMD_EXIT_CODE"
+          echo "=================================="
+      
+          exit "$PMD_EXIT_CODE"
             
       # Step 6: Run Salesforce Code Analyzer
       - name: Scan Salesforce Code
@@ -40,7 +65,7 @@ jobs:
         with:
           run-arguments: 
             --workspace .
-            --rule-selector Recommended
+            --rule-selector all
             --output-file results.html
             --output-file results.json
             --severity-threshold 2
