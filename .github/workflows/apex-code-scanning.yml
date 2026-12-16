@@ -38,7 +38,7 @@ jobs:
         id: code-scan
         uses: forcedotcom/run-code-analyzer@v2
         with:
-          run-arguments: >-
+          run-arguments:
             --workspace .
             --rule-selector Recommended
             --output-file results.html
