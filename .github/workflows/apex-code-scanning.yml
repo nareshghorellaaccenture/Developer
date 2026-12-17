@@ -1,26 +1,34 @@
+name: Salesforce Code Quality Scan
+
 on:
-push:
+  push:
     branches:
       - feature1
+
 permissions:
   contents: read
   security-events: write
+
 jobs:
   apex-scan:
+    name: Salesforce Code Analysis
     runs-on: ubuntu-latest
+
     steps:
+
+      # Step 1: Checkout Source Code
       - name: Checkout
         uses: actions/checkout@v4
- 
-      # Step 3: Install PMD Analyzer
-      - name: PMD - Salesforce APEX code analyzer action
+
+      # Step 2: Install PMD Analyzer
+      - name: Install PMD
         uses: legetz/setup-pmd@7.22.0
- 
-      # Step 4: Verify PMD installation
+
+      # Step 3: Verify PMD Installation
       - name: Check PMD Version
         run: pmd --version
- 
-      # Step 5: Scan Salesforce Source Code
+
+      # Step 4: Scan Salesforce Source Code
       - name: PMD Scan - Salesforce Project
         run: |
           pmd check \
@@ -29,7 +37,8 @@ jobs:
             --format text \
             --report-file pmd-results.txt \
             --cache .pmd-cache
-      # Step 6: Run Salesforce Code Analyzer
+
+      # Step 5: Run Salesforce Code Analyzer
       - name: Scan Salesforce Code
         id: code-scan
         uses: forcedotcom/run-code-analyzer@v2
@@ -40,10 +49,10 @@ jobs:
             --output-file results.html
             --output-file results.json
             --severity-threshold 2
- 
-      # Step 7: Fail Pipeline for Critical/High Violations
+
+      # Step 6: Enforce Code Quality Gate
       - name: Enforce Code Quality Gate
-        if: steps.code-scan.outputs.exit-code != '0'
+        if: failure()
         run: |
           echo "Salesforce code analysis failed."
           exit 1
