@@ -18,11 +18,9 @@ jobs:
 
       # Step 1: Checkout Source Code
       - name: Checkout
-        uses: actions/checkout@v4
-
-      # Step 2: Initialize CodeQL
-      # Requires CodeQL advanced setup.
-      # Disable default setup if it is enabled.
+        uses: actions/checkout@v4      
+      
+      # Step 2: Initialize CodeQL. Requires CodeQL advanced setup. Disable default setup if it is enabled.
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
         with:
@@ -31,8 +29,8 @@ jobs:
 
       # Step 3: Perform CodeQL Analysis
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v4
-
+        uses: github/codeql-action/analyze@v4 
+      
       # Step 4: Setup Java
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -40,15 +38,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # Step 5: Install PMD Analyzer
+      # Step 2: Install PMD Analyzer
       - name: Install PMD
         uses: legetz/setup-pmd@7.22.0
 
-      # Step 6: Verify PMD Installation
+      # Step 3: Verify PMD Installation
       - name: Check PMD Version
         run: pmd --version
 
-      # Step 7: Scan Salesforce Apex Code
+      # Step 4: Scan Salesforce Source Code
       - name: PMD Scan - Salesforce Project
         run: |
           pmd check \
@@ -57,6 +55,15 @@ jobs:
             --format text \
             --report-file pmd-results.txt \
             --cache .pmd-cache
+      
+      # Step 12: Upload PMD Results
+      - name: Upload PMD Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pmd-results
+          path: pmd-results.txt
+          if-no-files-found: ignore
 
       # Step 8: Setup Node.js
       - name: Setup Node.js
@@ -82,7 +89,7 @@ jobs:
             --rule 'eqeqeq:error' \
             --rule 'no-constant-condition:error'
 
-      # Step 11: Run Salesforce Code Analyzer
+      # Step 5: Run Salesforce Code Analyzer
       - name: Scan Salesforce Code
         id: code-scan
         uses: forcedotcom/run-code-analyzer@v2
@@ -90,21 +97,11 @@ jobs:
           run-arguments: >-
             --workspace .
             --rule-selector Recommended
-            --rule-selector eslint
             --output-file results.html
             --output-file results.json
             --severity-threshold 2
 
-      # Step 12: Upload PMD Results
-      - name: Upload PMD Report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: pmd-results
-          path: pmd-results.txt
-          if-no-files-found: ignore
-
-      # Step 13: Enforce Code Quality Gate
+      # Step 6: Enforce Code Quality Gate
       - name: Enforce Code Quality Gate
         if: failure()
         run: |
