@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   apex-scan:
-    name: Salesforce Code Analysis
+    name: Salesforce Code Scanning / Analysis
     runs-on: ubuntu-latest
 
     steps:
