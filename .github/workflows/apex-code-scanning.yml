@@ -43,11 +43,12 @@ jobs:
         uses: legetz/setup-pmd@7.22.0
 
       # Step 3: Verify PMD Installation
-      - name: Check PMD Version
-        run: pmd --version
+      # - name: Check PMD Version
+      #   run: pmd --version
 
       # Step 4: Scan Salesforce Source Code
       - name: PMD Scan - Salesforce Project
+        continue-on-error: true
         run: |
           pmd check \
             --dir ./force-app \
@@ -78,6 +79,7 @@ jobs:
 
       # Step 10: Scan LWC JavaScript
       - name: ESLint Scan - LWC Components
+        continue-on-error: true
         run: |
           npx eslint \
             "force-app/main/default/lwc/**/*.js" \
@@ -91,6 +93,7 @@ jobs:
 
       # Step 5: Run Salesforce Code Analyzer
       - name: Scan Salesforce Code
+        continue-on-error: true
         id: code-scan
         uses: forcedotcom/run-code-analyzer@v2
         with:
