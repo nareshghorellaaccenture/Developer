@@ -18,7 +18,11 @@ jobs:
 
       # Step 1: Checkout Source Code
       - name: Checkout
-        uses: actions/checkout@v4      
+        uses: actions/checkout@v4    
+
+      # 2. Install Salesforce CLI
+      - name: Install Salesforce CLI
+        run: npm install --global @salesforce/cli
       
       # Step 2: Initialize CodeQL. Requires CodeQL advanced setup. Disable default setup if it is enabled.
       - name: Initialize CodeQL
